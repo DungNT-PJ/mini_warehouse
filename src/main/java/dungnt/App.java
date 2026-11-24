@@ -10,12 +10,6 @@ class Product {
     int discount = 0; // 0->100
 
     public Product(String ID, String name, double price, int stock, int discount) {
-        if (ID.isEmpty()) throw new IllegalArgumentException(">> ID sản phẩm không được phép để trống!");
-        if (name.trim().isEmpty()) throw new IllegalArgumentException(">> Tên sản phẩm không được phép để trống!");
-        if (price < 0) throw new IllegalArgumentException(">> Giá của sản phẩm không được âm!");
-        if (stock < 0) throw new IllegalArgumentException(">> Tồn kho của sản phẩm không được âm!");
-        if (discount < 0 || discount > 100)
-            throw new IllegalArgumentException(">> Giảm giá phải nằm trong khoảng 0-100!");
         this.ID = ID;
         this.name = name;
         this.price = price;
@@ -24,10 +18,6 @@ class Product {
     }
 
     public Product(String ID, String name, double price, int stock) {
-        if (ID.isEmpty()) throw new IllegalArgumentException(">> ID sản phẩm không được phép để trống!");
-        if (name.trim().isEmpty()) throw new IllegalArgumentException(">> Tên sản phẩm không được phép để trống!");
-        if (price < 0) throw new IllegalArgumentException(">> Giá của sản phẩm không được âm!");
-        if (stock < 0) throw new IllegalArgumentException(">> Tồn kho của sản phẩm không được âm!");
         this.ID = ID;
         this.name = name;
         this.price = price;
@@ -60,7 +50,8 @@ public class App {
         System.out.println(">> 3: Xóa sản phẩm");
         System.out.println(">> 4: Tìm kiếm sản phẩm theo từ khóa");
         System.out.println(">> 5: Sắp xếp theo giá và hiển thị thông tin bảng sản phẩm");
-        System.out.println(">> 6: Thoát");
+        System.out.println(">> 6: Xuất kho");
+        System.out.println(">> 7: Thoát");
     }
 
     //show title line
@@ -122,6 +113,117 @@ public class App {
         return calcDiscountedUnitPrice(p) * p.stock;
     }
 
+    //    export stock
+    public static void exportStock(HashMap<String, Product> data, String SKU, int quantity) {
+        if (SKU == null || SKU.trim().isEmpty())
+            throw new IllegalArgumentException(">> Mã SKU không được phép để trống!");
+        if (quantity <= 0) throw new IllegalArgumentException(">> Xuất phải lớn hơn 0!");
+        Product p = searchBySKU(data, SKU);
+        if (p == null) throw new IllegalArgumentException(">> Sản phẩm không tồn tại!");
+        if (p.stock == 0) throw new IllegalStateException(">> Sản phẩm đã hết tồn kho, không thể xuất!");
+        if (quantity > p.stock) throw new IllegalArgumentException(">> Xuất không được phép vượt tồn!");
+        p.setStock(p.stock - quantity);
+    }
+
+    //    readNonEmptyString
+    public static String readNonEmptyString(Scanner sc, String prompt1, String prompt2) {
+        System.out.print(prompt1);
+        String s = sc.nextLine().trim();
+        if (s == null || s.trim().isEmpty()) {
+            System.out.println(prompt2);
+            return readNonEmptyString(sc, prompt1, prompt2);
+        }
+        return s;
+    }
+
+    //    readIntInRange
+    public static int readIntInRange(Scanner sc, String prompt, int min, int max) {
+        int n = 0;
+        try {
+            System.out.print(prompt);
+            n = Integer.parseInt(sc.nextLine().trim());
+            if (n < min || n > max) {
+                System.out.printf(">> Vui lòng nhập số nguyên trong khoảng [%d, %d]!\n", min, max);
+                return readIntInRange(sc, prompt, min, max);
+            }
+        } catch (NumberFormatException e) {
+            System.out.println(">> Vui lòng nhập số nguyên!");
+            return readIntInRange(sc, prompt, min, max);
+        }
+        return n;
+    }
+
+    //    readDoubleMin
+    public static double readDoubleMin(Scanner sc, String prompt, double min) {
+        double n = 0;
+        try {
+            System.out.print(prompt);
+            n = Double.parseDouble(sc.nextLine().trim());
+            if (n < min) {
+                System.out.printf(">> Vui lòng nhập số > %.2f!\n", min);
+                return readDoubleMin(sc, prompt, min);
+            }
+        } catch (NumberFormatException e) {
+            System.out.println(">> Vui lòng nhập số!");
+            return readDoubleMin(sc, prompt, min);
+        }
+        return n;
+    }
+
+    //    readOptionalIntMin
+    public static int readOptionalIntMin(Scanner sc, String prompt, int min) {
+        try {
+            System.out.print(prompt);
+            String s = sc.nextLine().trim();
+            if (s == null || s.isEmpty()) {
+                return -1;
+            } else if (Integer.parseInt(s) < min) {
+                System.out.printf(">> Vui lòng nhập số nguyên >=  %d!\n", min);
+                return readOptionalIntMin(sc, prompt, min);
+            }
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            System.out.println(">> Vui lòng nhập số nguyên!");
+            return readOptionalIntMin(sc, prompt, min);
+        }
+    }
+
+    //    readOptionalIntRange
+    public static int readOptionalIntRange(Scanner sc, String prompt, int min, int max) {
+        try {
+            System.out.print(prompt);
+            String s = sc.nextLine().trim();
+            if (s == null || s.isEmpty()) {
+                return -1;
+            } else if (Integer.parseInt(s) < min || Integer.parseInt(s) > max) {
+                System.out.printf(">> Vui lòng nhập số nguyên trong khoảng [%d, %d]!\n", min, max);
+                return readOptionalIntRange(sc, prompt, min, max);
+            }
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            System.out.println(">> Vui lòng nhập số nguyên!");
+            return readOptionalIntRange(sc, prompt, min, max);
+        }
+    }
+
+    //    readOptionalDoubleMin
+    public static double readOptionalDoubleMin(Scanner sc, String prompt, double min) {
+        try {
+            System.out.print(prompt);
+            String s = sc.nextLine().trim();
+            if (s == null || s.isEmpty()) {
+                return -1;
+            } else if (Double.parseDouble(s) < min) {
+                System.out.printf(">> Vui lòng nhập số lớn hơn %.2f!\n", min);
+                return readOptionalDoubleMin(sc, prompt, min);
+            }
+            return Double.parseDouble(s);
+        } catch (NumberFormatException e) {
+            System.out.println(">> Vui lòng nhập số!");
+            return readOptionalDoubleMin(sc, prompt, min);
+        }
+    }
+
     //    MAIN
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -135,92 +237,86 @@ public class App {
         label1:
         do {
             showMenu();
-            System.out.print("vui lòng nhập lựa chọn của bạn: ");
             try {
-                choice = Integer.parseInt(sc.nextLine());
-                if (choice < 1 || choice > 6) System.out.println("Lựa chọn của bạn không hợp lệ!");
-                else {
-                    switch (choice) {
-                        case 1 -> {
+                choice = readIntInRange(sc, ">> Vui lòng nhập lựa chọn của bạn: ", 1, 7);
+                switch (choice) {
+                    case 1 -> {
+                        try {
+                            String ID = readNonEmptyString(sc, ">> Nhập mã sản phẩm: ", ">> Mã sản phẩm không được để trống!").toUpperCase();
+                            String name = readNonEmptyString(sc, "Nhập tên sản phẩm: ", ">> Tên sản phẩm không được để trống!").trim();
+                            double price = readDoubleMin(sc, "Nhập giá sản phẩm: ", 0);
+                            int stock = readIntInRange(sc, "Nhập tồn kho sản phẩm: ", 0, Integer.MAX_VALUE);
+                            int discount = readIntInRange(sc, "Nhập giảm giá của sản phẩm: ", 0, 100);
+                            addProduct(data, new Product(ID, name, price, stock, discount));
+                            System.out.println(">> Thêm sản phẩm thành công!");
+                        } catch (IllegalArgumentException e) {
+                            System.out.println(e.getMessage());
+                        }
+                    }
+                    case 2 -> {
+                        String SKU = readNonEmptyString(sc, "Nhập mã SKU của sản phẩm: ", ">> Mã SKU không được trống!").toUpperCase();
+                        Product p = searchBySKU(data, SKU);
+                        if (p != null) {
+                            System.out.print("Nhập tên mới (Enter để bỏ qua): ");
+                            String name = sc.nextLine().trim();
+                            double price = readOptionalDoubleMin(sc, "Nhập giá mới (Enter để bỏ qua): ", 0);
+                            int stock = readOptionalIntMin(sc, "Nhập tồn kho mới (Enter để bỏ qua): ", 0);
+                            int discount = readOptionalIntRange(sc, "Nhập giảm giá mới (Enter để bỏ qua): ", 0, 100);
                             try {
-                                System.out.print("Nhập mã sản phẩm: ");
-                                String ID = sc.nextLine().trim().toUpperCase();
-                                System.out.print("Nhập tên sản phẩm: ");
-                                String name = sc.nextLine().trim();
-                                System.out.print("Nhập giá sản phẩm: ");
-                                double price = Double.parseDouble(sc.nextLine());
-                                System.out.print("Nhập tồn kho sản phẩm: ");
-                                int stock = Integer.parseInt(sc.nextLine());
-                                System.out.print("Nhập giảm giá của sản phẩm: ");
-                                int discount = Integer.parseInt(sc.nextLine());
-                                addProduct(data, new Product(ID, name, price, stock, discount));
-                                System.out.println(">> Thêm sản phẩm thành công!");
+                                if (updateProductInfo(p, name, price, stock, discount))
+                                    System.out.println(">> Cập nhật thông tin sản phẩm thành công!");
+                            } catch (NumberFormatException e) {
+                                System.out.println("Vui lòng nhập số cho giá, tồn kho và giảm giá!");
                             } catch (IllegalArgumentException e) {
                                 System.out.println(e.getMessage());
                             }
+                        } else System.out.printf(">> Không tìm thấy sản phẩm có mã %s!\n", SKU);
+                    }
+                    case 3 -> {
+                        System.out.print("Nhập mã SKU của sản phẩm cần xóa: ");
+                        String SKU = sc.nextLine().trim().toUpperCase();
+                        Product removed = data.remove(SKU);
+                        if (removed != null) System.out.printf(">> Xóa thành công sản phẩm có mã %s!\n", SKU);
+                        else System.out.printf(">> Không tìm thấy sản phẩm có mã %s để xóa!\n", SKU);
+                    }
+                    case 4 -> {
+                        System.out.print("Nhập từ khóa tìm kiếm: ");
+                        String keyWord = sc.nextLine().trim().toUpperCase();
+                        HashMap<String, Product> res = searchByKeyword(data, keyWord);
+                        System.out.printf("DANH SÁCH SẢN PHẨM THEO TỪ KHÓA %s\n", keyWord);
+                        showTitleLine();
+                        for (Map.Entry<String, Product> e : res.entrySet()) {
+                            showProductInfo(e.getKey(), e.getValue());
                         }
-                        case 2 -> {
-                            System.out.print("Nhập mã SKU của sản phẩm: ");
-                            String SKU = sc.nextLine().trim().toUpperCase();
-                            Product p = searchBySKU(data, SKU);
-                            if (p != null) {
-                                System.out.print("Nhập tên mới (Enter để bỏ qua): ");
-                                String name = sc.nextLine().trim();
-                                System.out.print("Nhập giá mới (Enter để bỏ qua): ");
-                                String price = sc.nextLine().trim();
-                                if (price.isEmpty()) price = "-1";
-                                System.out.print("Nhập tồn kho mới (Enter để bỏ qua): ");
-                                String stock = sc.nextLine().trim();
-                                if (stock.isEmpty()) stock = "-1";
-                                System.out.print("Nhập giảm giá mới (Enter để bỏ qua): ");
-                                String discount = sc.nextLine().trim();
-                                if (discount.isEmpty()) discount = "-1";
-                                try {
-                                    if (updateProductInfo(p, name, Double.parseDouble(price), Integer.parseInt(stock), Integer.parseInt(discount)))
-                                        System.out.println(">> Cập nhật thông tin sản phẩm thành công!");
-                                } catch (NumberFormatException e) {
-                                    System.out.println("Vui lòng nhập số cho giá, tồn kho và giảm giá!");
-                                } catch (IllegalArgumentException e) {
-                                    System.out.println(e.getMessage());
-                                }
-                            } else System.out.printf(">> Không tìm thấy sản phẩm có mã %s!\n", SKU);
-                        }
-                        case 3 -> {
-                            System.out.print("Nhập mã SKU của sản phẩm cần xóa: ");
-                            String SKU = sc.nextLine().trim().toUpperCase();
-                            Product removed = data.remove(SKU);
-                            if (removed != null) System.out.printf(">> Xóa thành công sản phẩm có mã %s!\n", SKU);
-                            else System.out.printf(">> Không tìm thấy sản phẩm có mã %s để xóa!\n", SKU);
-                        }
-                        case 4 -> {
-                            System.out.print("Nhập từ khóa tìm kiếm: ");
-                            String keyWord = sc.nextLine().trim().toUpperCase();
-                            HashMap<String, Product> res = searchByKeyword(data, keyWord);
-                            System.out.printf("DANH SÁCH SẢN PHẨM THEO TỪ KHÓA %s\n", keyWord);
-                            showTitleLine();
-                            for (Map.Entry<String, Product> e : res.entrySet()) {
-                                showProductInfo(e.getKey(), e.getValue());
+                    }
+                    case 5 -> {
+                        showTitleLine();
+                        List<Map.Entry<String, Product>> entries = new ArrayList<>(data.entrySet());
+                        entries.sort(new Comparator<Map.Entry<String, Product>>() {
+                            @Override
+                            public int compare(Map.Entry<String, Product> p1, Map.Entry<String, Product> p2) {
+                                return Double.compare(p1.getValue().price, p2.getValue().price);
                             }
+                        });
+                        for (Map.Entry<String, Product> e : entries) {
+                            showProductInfo(e.getKey(), e.getValue());
                         }
-                        case 5 -> {
-                            showTitleLine();
-                            List<Map.Entry<String, Product>> entries = new ArrayList<>(data.entrySet());
-                            entries.sort(new Comparator<Map.Entry<String, Product>>() {
-                                @Override
-                                public int compare(Map.Entry<String, Product> p1, Map.Entry<String, Product> p2) {
-                                    return Double.compare(p1.getValue().price, p2.getValue().price);
-                                }
-                            });
-                            for (Map.Entry<String, Product> e : entries) {
-                                showProductInfo(e.getKey(), e.getValue());
-                            }
+                    }
+                    case 6 -> {
+                        try {
+                            String SKU = readNonEmptyString(sc, ">> Nhập mã SKU của sản phẩm cần xuất: ", ">> Mã SKU không được để trống!").toUpperCase();
+                            int quantity = readIntInRange(sc, ">> Nhập số lượng cần xuất: ", 1, Integer.MAX_VALUE);
+                            exportStock(data, SKU, quantity);
+                            System.out.printf(">> Xuất thành công %s sản phẩm có mã %s\n", quantity, SKU);
+                        } catch (IllegalArgumentException | IllegalStateException e) {
+                            System.out.println(e.getMessage());
                         }
-                        case 6 -> {
-                            System.out.println(">> Kết thúc chương trình!");
-                            break label1;
-                        }
-                        default -> {
-                        }
+                    }
+                    case 7 -> {
+                        System.out.println(">> Kết thúc chương trình!");
+                        break label1;
+                    }
+                    default -> {
                     }
                 }
             } catch (NumberFormatException e) {
