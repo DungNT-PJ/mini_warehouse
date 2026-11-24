@@ -10,7 +10,7 @@ class Product {
     int discount = 0; // 0->100
 
     public Product(String ID, String name, double price, int stock, int discount) {
-        if (ID.isEmpty()) throw new IllegalArgumentException(">> ID sản phẩm không được phép để trống!");
+        if (ID == null || ID.trim().isEmpty()) throw new IllegalArgumentException(">> ID sản phẩm không được phép để trống!");
         if (name.trim().isEmpty()) throw new IllegalArgumentException(">> Tên sản phẩm không được phép để trống!");
         if (price < 0) throw new IllegalArgumentException(">> Giá của sản phẩm không được âm!");
         if (stock < 0) throw new IllegalArgumentException(">> Tồn kho của sản phẩm không được âm!");
@@ -24,7 +24,7 @@ class Product {
     }
 
     public Product(String ID, String name, double price, int stock) {
-        if (ID.isEmpty()) throw new IllegalArgumentException(">> ID sản phẩm không được phép để trống!");
+        if (ID == null || ID.trim().isEmpty()) throw new IllegalArgumentException(">> ID sản phẩm không được phép để trống!");
         if (name.trim().isEmpty()) throw new IllegalArgumentException(">> Tên sản phẩm không được phép để trống!");
         if (price < 0) throw new IllegalArgumentException(">> Giá của sản phẩm không được âm!");
         if (stock < 0) throw new IllegalArgumentException(">> Tồn kho của sản phẩm không được âm!");
@@ -60,7 +60,8 @@ public class App {
         System.out.println(">> 3: Xóa sản phẩm");
         System.out.println(">> 4: Tìm kiếm sản phẩm theo từ khóa");
         System.out.println(">> 5: Sắp xếp theo giá và hiển thị thông tin bảng sản phẩm");
-        System.out.println(">> 6: Thoát");
+        System.out.println(">> 6: Xuất kho");
+        System.out.println(">> 7: Thoát");
     }
 
     //show title line
@@ -122,6 +123,17 @@ public class App {
         return calcDiscountedUnitPrice(p) * p.stock;
     }
 
+//    export stock
+    public static void exportStock(HashMap<String, Product> data, String SKU, int quantity){
+        if (SKU == null || SKU.trim().isEmpty()) throw new IllegalArgumentException(">> Mã SKU không được phép để trống!");
+        if (quantity<=0) throw new IllegalArgumentException(">> Xuất phải lớn hơn 0!");
+        Product p = searchBySKU(data, SKU);
+        if(p==null) throw new IllegalArgumentException(">> Sản phẩm không tồn tại!");
+        if(p.stock==0) throw new IllegalStateException(">> Sản phẩm đã hết tồn kho, không thể xuất!");
+        if (quantity>p.stock) throw new IllegalArgumentException(">> Xuất không được phép vượt tồn!");
+        p.setStock(data.get(SKU).stock - quantity);
+    }
+
     //    MAIN
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -138,7 +150,7 @@ public class App {
             System.out.print("vui lòng nhập lựa chọn của bạn: ");
             try {
                 choice = Integer.parseInt(sc.nextLine());
-                if (choice < 1 || choice > 6) System.out.println("Lựa chọn của bạn không hợp lệ!");
+                if (choice < 1 || choice > 7) System.out.println("Lựa chọn của bạn không hợp lệ!");
                 else {
                     switch (choice) {
                         case 1 -> {
@@ -216,6 +228,19 @@ public class App {
                             }
                         }
                         case 6 -> {
+                            try {
+                                System.out.print(">> Nhập mã SKU của sản phẩm cần xuất: ");
+                                String SKU = sc.nextLine().trim().toUpperCase();
+                                System.out.print(">> Nhập số lượng cần xuất: ");
+                                String quantity = sc.nextLine().trim();
+                                exportStock(data, SKU, Integer.parseInt(quantity));
+                                System.out.printf(">> Xuất thành công %s sản phẩm có mã %s\n", quantity, SKU);
+                            }
+                            catch (IllegalArgumentException|IllegalStateException e){
+                                System.out.println(e.getMessage());
+                            }
+                        }
+                        case 7 -> {
                             System.out.println(">> Kết thúc chương trình!");
                             break label1;
                         }
