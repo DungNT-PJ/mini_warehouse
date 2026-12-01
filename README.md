@@ -1,4 +1,4 @@
-﻿# mini-warehouse
+﻿# mini-warehouse-V0 - JAVA CORE
 # feature:
 #1 - Add new product
 #2 - update product info by SKU
