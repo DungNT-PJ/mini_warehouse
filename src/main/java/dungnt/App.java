@@ -15,14 +15,14 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-class Product {
+class ProductV0 {
     String ID; //not null
     String name; //not null
     BigDecimal price; // not null
     int stock; // not null
     int discount = 0; // 0->100
 
-    public Product(String ID, String name, BigDecimal price, int stock, int discount) {
+    public ProductV0(String ID, String name, BigDecimal price, int stock, int discount) {
         this.ID = ID;
         this.name = name;
         this.price = price;
@@ -30,7 +30,7 @@ class Product {
         this.discount = discount;
     }
 
-    public Product(String ID, String name, BigDecimal price, int stock) {
+    public ProductV0(String ID, String name, BigDecimal price, int stock) {
         this.ID = ID;
         this.name = name;
         this.price = price;
@@ -53,8 +53,8 @@ class Product {
         this.discount = discount;
     }
 
-    public Product copy() {
-        return new Product(ID, name, price, stock, discount);
+    public ProductV0 copy() {
+        return new ProductV0(ID, name, price, stock, discount);
     }
 }
 
@@ -62,12 +62,12 @@ class Log {
     String ID;
     String action;
     String content;
-    Product objectBefore;
-    Product objectAfter;
+    ProductV0 objectBefore;
+    ProductV0 objectAfter;
     String status;
     String time;
 
-    public Log(String action, String content, Product objectBefore, Product objectAfter, String status) {
+    public Log(String action, String content, ProductV0 objectBefore, ProductV0 objectAfter, String status) {
         this.ID = "LOG-" + LocalDateTime.now().toString();
         this.action = action;
         this.content = content;
@@ -109,23 +109,23 @@ public class App {
     }
 
     // show product info
-    public static void showProductInfo(String SKU, Product p) {
+    public static void showProductV0Info(String SKU, ProductV0 p) {
         System.out.printf("%-10s%-10s%-18s%-18.2f%-10d%-10d%-20.2f%-20.2f\n", SKU, p.ID, p.name, p.price, p.stock, p.discount, calcDiscountedUnitPrice(p), calcDiscountedStockValue(p));
     }
 
     //add new product
-    public static void addProduct(HashMap<String, Product> data, Product p) throws IllegalArgumentException {
+    public static void addProductV0(HashMap<String, ProductV0> data, ProductV0 p) throws IllegalArgumentException {
         if (data.containsKey("SKU-" + p.ID)) throw new IllegalArgumentException("SKU đã tồn tại!");
         data.put("SKU-" + p.ID, p);
     }
 
     //    search product by SKU
-    public static Product searchBySKU(HashMap<String, Product> data, String SKU) {
+    public static ProductV0 searchBySKU(HashMap<String, ProductV0> data, String SKU) {
         return data.get(SKU.trim().toUpperCase());
     }
 
     //    update product info
-    public static boolean updateProductInfo(Product p, String name, BigDecimal price, int stock, int discount) {
+    public static boolean updateProductV0Info(ProductV0 p, String name, BigDecimal price, int stock, int discount) {
         if (!(name.isEmpty())) p.setName(name);
         if (price.compareTo(BigDecimal.valueOf(-1)) != 0) {
             if (price.compareTo(BigDecimal.ZERO) < 0) throw new IllegalArgumentException(">> Giá mới không hợp lệ!");
@@ -143,9 +143,9 @@ public class App {
     }
 
     //   search product by keyword
-    public static HashMap<String, Product> searchByKeyword(HashMap<String, Product> data, String keyWord) {
-        HashMap<String, Product> res = new HashMap<>();
-        for (Map.Entry<String, Product> e : data.entrySet()) {
+    public static HashMap<String, ProductV0> searchByKeyword(HashMap<String, ProductV0> data, String keyWord) {
+        HashMap<String, ProductV0> res = new HashMap<>();
+        for (Map.Entry<String, ProductV0> e : data.entrySet()) {
             if (e.getKey().toUpperCase().contains(keyWord)) res.put(e.getKey(), e.getValue());
             else if (e.getValue().name.toUpperCase().contains(keyWord)) res.put(e.getKey(), e.getValue());
         }
@@ -153,21 +153,21 @@ public class App {
     }
 
     //    calculate unit price after discount
-    public static BigDecimal calcDiscountedUnitPrice(Product p) {
+    public static BigDecimal calcDiscountedUnitPrice(ProductV0 p) {
         return p.price.subtract((p.price.multiply(BigDecimal.valueOf(p.discount)).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP)));
     }
 
     //    calculate stock value after discount
-    public static BigDecimal calcDiscountedStockValue(Product p) {
+    public static BigDecimal calcDiscountedStockValue(ProductV0 p) {
         return calcDiscountedUnitPrice(p).multiply(BigDecimal.valueOf(p.stock));
     }
 
     //    export stock
-    public static void exportStock(HashMap<String, Product> data, String SKU, int quantity) {
+    public static void exportStock(HashMap<String, ProductV0> data, String SKU, int quantity) {
         if (SKU == null || SKU.trim().isEmpty())
             throw new IllegalArgumentException(">> Mã SKU không được phép để trống!");
         if (quantity <= 0) throw new IllegalArgumentException(">> Xuất phải lớn hơn 0!");
-        Product p = searchBySKU(data, SKU);
+        ProductV0 p = searchBySKU(data, SKU);
         if (p == null) throw new IllegalArgumentException(">> Sản phẩm không tồn tại!");
         if (p.stock == 0) throw new IllegalStateException(">> Sản phẩm đã hết tồn kho, không thể xuất!");
         if (quantity > p.stock) throw new IllegalArgumentException(">> Xuất không được phép vượt tồn!");
@@ -305,11 +305,11 @@ public class App {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         int choice;
-        HashMap<String, Product> data = new HashMap<>();
-//        data.put("SKU-SP01", new Product("SP01", "San pham 01", 50000, 23, 15));
-//        data.put("SKU-SP02", new Product("SP02", "San pham 02", 23000, 16));
-//        data.put("SKU-SP03", new Product("SP03", "San pham 03", 32000, 40, 20));
-//        data.put("SKU-SP04", new Product("SP04", "San pham 04", 86000, 58, 45));
+        HashMap<String, ProductV0> data = new HashMap<>();
+//        data.put("SKU-SP01", new ProductV0("SP01", "San pham 01", 50000, 23, 15));
+//        data.put("SKU-SP02", new ProductV0("SP02", "San pham 02", 23000, 16));
+//        data.put("SKU-SP03", new ProductV0("SP03", "San pham 03", 32000, 40, 20));
+//        data.put("SKU-SP04", new ProductV0("SP04", "San pham 04", 86000, 58, 45));
 
         label1:
         do {
@@ -324,10 +324,10 @@ public class App {
                             BigDecimal price = readBigDecimalMin(sc, "Nhập giá sản phẩm: ", 0);
                             int stock = readIntInRange(sc, "Nhập tồn kho sản phẩm: ", 0, Integer.MAX_VALUE);
                             int discount = readIntInRange(sc, "Nhập giảm giá của sản phẩm: ", 0, 100);
-                            Product newProduct = new Product(ID, name, price, stock, discount);
-                            addProduct(data, newProduct);
+                            ProductV0 newProductV0 = new ProductV0(ID, name, price, stock, discount);
+                            addProductV0(data, newProductV0);
                             System.out.println(">> Thêm sản phẩm thành công!");
-                            Log userLog = new Log("ADD_PRODUCT", "add product id = " + newProduct.ID, newProduct, newProduct, "SUCCESS");
+                            Log userLog = new Log("ADD_PRODUCT", "add product id = " + newProductV0.ID, newProductV0, newProductV0, "SUCCESS");
                             writeLog(userLog);
                         } catch (IllegalArgumentException e) {
                             Log userLog = new Log("ADD_PRODUCT", "add product", "FAIL");
@@ -337,17 +337,17 @@ public class App {
                     }
                     case 2 -> {
                         String SKU = readNonEmptyString(sc, "Nhập mã SKU của sản phẩm: ", ">> Mã SKU không được trống!").toUpperCase();
-                        Product p = searchBySKU(data, SKU);
+                        ProductV0 p = searchBySKU(data, SKU);
 
                         if (p != null) {
-                            Product pTemp = p.copy();
+                            ProductV0 pTemp = p.copy();
                             System.out.print("Nhập tên mới (Enter để bỏ qua): ");
                             String name = sc.nextLine().trim();
                             BigDecimal price = readOptionalBigDecimalMin(sc, "Nhập giá mới (Enter để bỏ qua): ", 0);
                             int stock = readOptionalIntMin(sc, "Nhập tồn kho mới (Enter để bỏ qua): ", 0);
                             int discount = readOptionalIntRange(sc, "Nhập giảm giá mới (Enter để bỏ qua): ", 0, 100);
                             try {
-                                if (updateProductInfo(p, name, price, stock, discount)) {
+                                if (updateProductV0Info(p, name, price, stock, discount)) {
                                     Log userLog = new Log("UPDATE_PRODUCT", "update product SKU = " + SKU, pTemp, p, "SUCCESS");
                                     System.out.println(">> Cập nhật thông tin sản phẩm thành công!");
                                     writeLog(userLog);
@@ -370,7 +370,7 @@ public class App {
                     case 3 -> {
                         System.out.print("Nhập mã SKU của sản phẩm cần xóa: ");
                         String SKU = sc.nextLine().trim().toUpperCase();
-                        Product removed = data.remove(SKU);
+                        ProductV0 removed = data.remove(SKU);
                         if (removed != null) {
                             System.out.printf(">> Xóa thành công sản phẩm có mã %s!\n", SKU);
                             Log userLog = new Log("DELETE_PRODUCT", "delete product SKU = " + SKU, "SUCCESS");
@@ -384,25 +384,25 @@ public class App {
                     case 4 -> {
                         System.out.print("Nhập từ khóa tìm kiếm: ");
                         String keyWord = sc.nextLine().trim().toUpperCase();
-                        HashMap<String, Product> res = searchByKeyword(data, keyWord);
+                        HashMap<String, ProductV0> res = searchByKeyword(data, keyWord);
                         System.out.printf("DANH SÁCH SẢN PHẨM THEO TỪ KHÓA %s\n", keyWord);
                         showTitleLine();
-                        for (Map.Entry<String, Product> e : res.entrySet()) {
-                            showProductInfo(e.getKey(), e.getValue());
+                        for (Map.Entry<String, ProductV0> e : res.entrySet()) {
+                            showProductV0Info(e.getKey(), e.getValue());
                         }
                     }
                     case 5 -> {
                         System.out.println(LocalDateTime.now());
                         showTitleLine();
-                        List<Map.Entry<String, Product>> entries = new ArrayList<>(data.entrySet());
-                        entries.sort(new Comparator<Map.Entry<String, Product>>() {
+                        List<Map.Entry<String, ProductV0>> entries = new ArrayList<>(data.entrySet());
+                        entries.sort(new Comparator<Map.Entry<String, ProductV0>>() {
                             @Override
-                            public int compare(Map.Entry<String, Product> p1, Map.Entry<String, Product> p2) {
+                            public int compare(Map.Entry<String, ProductV0> p1, Map.Entry<String, ProductV0> p2) {
                                 return p1.getValue().price.compareTo(p2.getValue().price);
                             }
                         });
-                        for (Map.Entry<String, Product> e : entries) {
-                            showProductInfo(e.getKey(), e.getValue());
+                        for (Map.Entry<String, ProductV0> e : entries) {
+                            showProductV0Info(e.getKey(), e.getValue());
                         }
                     }
                     case 6 -> {
@@ -422,7 +422,7 @@ public class App {
                     case 7 -> {
                         try (BufferedWriter writer = new BufferedWriter(new FileWriter("data.txt"))) {
                             writer.write(String.format("%-10s%-18s%-18s%-10s%-10s\n", "ID", "NAME", "PRICE ORIGIN", "STOCK", "DISCOUNT"));
-                            for (Map.Entry<String, Product> e : data.entrySet()) {
+                            for (Map.Entry<String, ProductV0> e : data.entrySet()) {
                                 writer.write(String.format("%-10s%-18s%-18.2f%-10d%-10d\n", e.getValue().ID, e.getValue().name, e.getValue().price, e.getValue().stock, e.getValue().discount));
                             }
                             System.out.println(">> Xuất dữ liệu thành công!");
@@ -440,7 +440,7 @@ public class App {
                                 BigDecimal price = new BigDecimal(line.substring(28, 46).trim().replace(",", "."));
                                 int stock = Integer.parseInt(line.substring(46, 56).trim());
                                 int discount = Integer.parseInt(line.substring(56).trim());
-                                Product p = new Product(ID, name, price, stock, discount);
+                                ProductV0 p = new ProductV0(ID, name, price, stock, discount);
                                 data.put("SKU-" + ID, p);
                             }
                             System.out.println(">> Tải dữ liệu thành công!");
