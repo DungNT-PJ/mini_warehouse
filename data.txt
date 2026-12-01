@@ -1,0 +1,7 @@
+ID        NAME              PRICE ORIGIN      STOCK     DISCOUNT  
+SP04      San pham 04       86000,00          58        45        
+SP03      San pham 03       32000,00          40        20        
+SP06      San pham 06       85000,00          105       5         
+SP05      San pham 05       80000,00          30        15        
+SP02      San pham 02       23000,00          16        0         
+SP01      San pham 01       50000,00          23        15        

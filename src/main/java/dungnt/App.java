@@ -1,15 +1,28 @@
+// add feature:
+//1. export product data to file .txt
+//2. read data from file .txt to program
+//2. write user operation to log.txt
+
 package dungnt;
 
+import com.sun.net.httpserver.Authenticator;
+
+import java.io.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 class Product {
     String ID; //not null
     String name; //not null
-    double price; // not null
+    BigDecimal price; // not null
     int stock; // not null
     int discount = 0; // 0->100
 
-    public Product(String ID, String name, double price, int stock, int discount) {
+    public Product(String ID, String name, BigDecimal price, int stock, int discount) {
         this.ID = ID;
         this.name = name;
         this.price = price;
@@ -17,7 +30,7 @@ class Product {
         this.discount = discount;
     }
 
-    public Product(String ID, String name, double price, int stock) {
+    public Product(String ID, String name, BigDecimal price, int stock) {
         this.ID = ID;
         this.name = name;
         this.price = price;
@@ -28,7 +41,7 @@ class Product {
         this.name = name;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
@@ -38,6 +51,40 @@ class Product {
 
     public void setDiscount(int discount) {
         this.discount = discount;
+    }
+
+    public Product copy() {
+        return new Product(ID, name, price, stock, discount);
+    }
+}
+
+class Log {
+    String ID;
+    String action;
+    String content;
+    Product objectBefore;
+    Product objectAfter;
+    String status;
+    String time;
+
+    public Log(String action, String content, Product objectBefore, Product objectAfter, String status) {
+        this.ID = "LOG-" + LocalDateTime.now().toString();
+        this.action = action;
+        this.content = content;
+        this.objectBefore = objectBefore;
+        this.objectAfter = objectAfter;
+        this.status = status;
+        this.time = LocalDateTime.now().toString();
+    }
+
+    public Log(String action, String content, String status) {
+        this.ID = "LOG-" + LocalDateTime.now().toString();
+        this.action = action;
+        this.content = content;
+        this.objectBefore = null;
+        this.objectAfter = null;
+        this.status = status;
+        this.time = LocalDateTime.now().toString();
     }
 }
 
@@ -51,7 +98,9 @@ public class App {
         System.out.println(">> 4: Tìm kiếm sản phẩm theo từ khóa");
         System.out.println(">> 5: Sắp xếp theo giá và hiển thị thông tin bảng sản phẩm");
         System.out.println(">> 6: Xuất kho");
-        System.out.println(">> 7: Thoát");
+        System.out.println(">> 7: Xuất dữ liệu sản phẩm ra file");
+        System.out.println(">> 8: Tải dữ liệu sản phẩm");
+        System.out.println(">> 9: Thoát");
     }
 
     //show title line
@@ -76,10 +125,10 @@ public class App {
     }
 
     //    update product info
-    public static boolean updateProductInfo(Product p, String name, double price, int stock, int discount) {
+    public static boolean updateProductInfo(Product p, String name, BigDecimal price, int stock, int discount) {
         if (!(name.isEmpty())) p.setName(name);
-        if (price != -1) {
-            if (price < 0) throw new IllegalArgumentException(">> Giá mới không hợp lệ!");
+        if (price.compareTo(BigDecimal.valueOf(-1)) != 0) {
+            if (price.compareTo(BigDecimal.ZERO) < 0) throw new IllegalArgumentException(">> Giá mới không hợp lệ!");
             p.setPrice(price);
         }
         if (stock != -1) {
@@ -104,13 +153,13 @@ public class App {
     }
 
     //    calculate unit price after discount
-    public static double calcDiscountedUnitPrice(Product p) {
-        return p.price - (p.price * p.discount / 100);
+    public static BigDecimal calcDiscountedUnitPrice(Product p) {
+        return p.price.subtract((p.price.multiply(BigDecimal.valueOf(p.discount)).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP)));
     }
 
     //    calculate stock value after discount
-    public static double calcDiscountedStockValue(Product p) {
-        return calcDiscountedUnitPrice(p) * p.stock;
+    public static BigDecimal calcDiscountedStockValue(Product p) {
+        return calcDiscountedUnitPrice(p).multiply(BigDecimal.valueOf(p.stock));
     }
 
     //    export stock
@@ -154,20 +203,20 @@ public class App {
     }
 
     //    readDoubleMin
-    public static double readDoubleMin(Scanner sc, String prompt, double min) {
-        double n = 0;
+    public static BigDecimal readBigDecimalMin(Scanner sc, String prompt, double min) {
         try {
             System.out.print(prompt);
-            n = Double.parseDouble(sc.nextLine().trim());
-            if (n < min) {
+            String s = sc.nextLine().trim();
+            BigDecimal n = new BigDecimal(s);
+            if (n.compareTo(BigDecimal.valueOf(min)) < 0) {
                 System.out.printf(">> Vui lòng nhập số > %.2f!\n", min);
-                return readDoubleMin(sc, prompt, min);
+                return readBigDecimalMin(sc, prompt, min);
             }
+            return n;
         } catch (NumberFormatException e) {
             System.out.println(">> Vui lòng nhập số!");
-            return readDoubleMin(sc, prompt, min);
+            return readBigDecimalMin(sc, prompt, min);
         }
-        return n;
     }
 
     //    readOptionalIntMin
@@ -207,20 +256,48 @@ public class App {
     }
 
     //    readOptionalDoubleMin
-    public static double readOptionalDoubleMin(Scanner sc, String prompt, double min) {
+    public static BigDecimal readOptionalBigDecimalMin(Scanner sc, String prompt, double min) {
         try {
             System.out.print(prompt);
             String s = sc.nextLine().trim();
             if (s == null || s.isEmpty()) {
-                return -1;
+                return new BigDecimal(-1);
             } else if (Double.parseDouble(s) < min) {
                 System.out.printf(">> Vui lòng nhập số lớn hơn %.2f!\n", min);
-                return readOptionalDoubleMin(sc, prompt, min);
+                return readOptionalBigDecimalMin(sc, prompt, min);
             }
-            return Double.parseDouble(s);
+            return new BigDecimal(s);
         } catch (NumberFormatException e) {
             System.out.println(">> Vui lòng nhập số!");
-            return readOptionalDoubleMin(sc, prompt, min);
+            return readOptionalBigDecimalMin(sc, prompt, min);
+        }
+    }
+
+    // write user operation to log.txt
+    public static void writeLog(Log userLog) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("log.txt", true))) {
+            writer.write("=========================================\n");
+            writer.write(String.format("LOG ID: %s%n", userLog.ID));
+            writer.write(String.format("TIME: %s%n", userLog.time));
+            writer.write(String.format("ACTION: %s%n", userLog.action));
+            writer.write(String.format("STATUS: %s%n", userLog.status));
+            writer.write(String.format("CONTENT: %s%n", userLog.content));
+
+            if (userLog.objectBefore != null) {
+                writer.write("OBJECT BEFORE:\n");
+                writer.write(String.format("ID: %s | Name: %s | Price: %.2f | Stock: %d | Discount: %d%n",
+                        userLog.objectBefore.ID, userLog.objectBefore.name, userLog.objectBefore.price,
+                        userLog.objectBefore.stock, userLog.objectBefore.discount));
+            }
+            if (userLog.objectAfter != null) {
+                writer.write("OBJECT AFTER:\n");
+                writer.write(String.format("ID: %s | Name: %s | Price: %.2f | Stock: %d | Discount: %d%n",
+                        userLog.objectAfter.ID, userLog.objectAfter.name, userLog.objectAfter.price,
+                        userLog.objectAfter.stock, userLog.objectAfter.discount));
+            }
+            writer.write("=========================================\n");
+        } catch (IOException e) {
+            System.out.println(">> Xảy ra lỗi khi ghi log: " + e.getMessage());
         }
     }
 
@@ -229,55 +306,80 @@ public class App {
         Scanner sc = new Scanner(System.in);
         int choice;
         HashMap<String, Product> data = new HashMap<>();
-        data.put("SKU-SP01", new Product("SP01", "San pham 01", 50000, 23, 15));
-        data.put("SKU-SP02", new Product("SP02", "San pham 02", 23000, 16));
-        data.put("SKU-SP03", new Product("SP03", "San pham 03", 32000, 40, 20));
-        data.put("SKU-SP04", new Product("SP04", "San pham 04", 86000, 58, 45));
+//        data.put("SKU-SP01", new Product("SP01", "San pham 01", 50000, 23, 15));
+//        data.put("SKU-SP02", new Product("SP02", "San pham 02", 23000, 16));
+//        data.put("SKU-SP03", new Product("SP03", "San pham 03", 32000, 40, 20));
+//        data.put("SKU-SP04", new Product("SP04", "San pham 04", 86000, 58, 45));
 
         label1:
         do {
             showMenu();
             try {
-                choice = readIntInRange(sc, ">> Vui lòng nhập lựa chọn của bạn: ", 1, 7);
+                choice = readIntInRange(sc, ">> Vui lòng nhập lựa chọn của bạn: ", 1, 9);
                 switch (choice) {
                     case 1 -> {
                         try {
                             String ID = readNonEmptyString(sc, ">> Nhập mã sản phẩm: ", ">> Mã sản phẩm không được để trống!").toUpperCase();
                             String name = readNonEmptyString(sc, "Nhập tên sản phẩm: ", ">> Tên sản phẩm không được để trống!").trim();
-                            double price = readDoubleMin(sc, "Nhập giá sản phẩm: ", 0);
+                            BigDecimal price = readBigDecimalMin(sc, "Nhập giá sản phẩm: ", 0);
                             int stock = readIntInRange(sc, "Nhập tồn kho sản phẩm: ", 0, Integer.MAX_VALUE);
                             int discount = readIntInRange(sc, "Nhập giảm giá của sản phẩm: ", 0, 100);
-                            addProduct(data, new Product(ID, name, price, stock, discount));
+                            Product newProduct = new Product(ID, name, price, stock, discount);
+                            addProduct(data, newProduct);
                             System.out.println(">> Thêm sản phẩm thành công!");
+                            Log userLog = new Log("ADD_PRODUCT", "add product id = " + newProduct.ID, newProduct, newProduct, "SUCCESS");
+                            writeLog(userLog);
                         } catch (IllegalArgumentException e) {
+                            Log userLog = new Log("ADD_PRODUCT", "add product", "FAIL");
+                            writeLog(userLog);
                             System.out.println(e.getMessage());
                         }
                     }
                     case 2 -> {
                         String SKU = readNonEmptyString(sc, "Nhập mã SKU của sản phẩm: ", ">> Mã SKU không được trống!").toUpperCase();
                         Product p = searchBySKU(data, SKU);
+
                         if (p != null) {
+                            Product pTemp = p.copy();
                             System.out.print("Nhập tên mới (Enter để bỏ qua): ");
                             String name = sc.nextLine().trim();
-                            double price = readOptionalDoubleMin(sc, "Nhập giá mới (Enter để bỏ qua): ", 0);
+                            BigDecimal price = readOptionalBigDecimalMin(sc, "Nhập giá mới (Enter để bỏ qua): ", 0);
                             int stock = readOptionalIntMin(sc, "Nhập tồn kho mới (Enter để bỏ qua): ", 0);
                             int discount = readOptionalIntRange(sc, "Nhập giảm giá mới (Enter để bỏ qua): ", 0, 100);
                             try {
-                                if (updateProductInfo(p, name, price, stock, discount))
+                                if (updateProductInfo(p, name, price, stock, discount)) {
+                                    Log userLog = new Log("UPDATE_PRODUCT", "update product SKU = " + SKU, pTemp, p, "SUCCESS");
                                     System.out.println(">> Cập nhật thông tin sản phẩm thành công!");
+                                    writeLog(userLog);
+                                }
                             } catch (NumberFormatException e) {
                                 System.out.println("Vui lòng nhập số cho giá, tồn kho và giảm giá!");
+                                Log userLog = new Log("UPDATE_PRODUCT", "update product SKU = " + SKU, "FAIL");
+                                writeLog(userLog);
                             } catch (IllegalArgumentException e) {
                                 System.out.println(e.getMessage());
+                                Log userLog = new Log("UPDATE_PRODUCT", "update product SKU = " + SKU, "FAIL");
+                                writeLog(userLog);
                             }
-                        } else System.out.printf(">> Không tìm thấy sản phẩm có mã %s!\n", SKU);
+                        } else {
+                            System.out.printf(">> Không tìm thấy sản phẩm có mã %s!\n", SKU);
+                            Log userLog = new Log("UPDATE_PRODUCT", "update product SKU = " + SKU, "FAIL");
+                            writeLog(userLog);
+                        }
                     }
                     case 3 -> {
                         System.out.print("Nhập mã SKU của sản phẩm cần xóa: ");
                         String SKU = sc.nextLine().trim().toUpperCase();
                         Product removed = data.remove(SKU);
-                        if (removed != null) System.out.printf(">> Xóa thành công sản phẩm có mã %s!\n", SKU);
-                        else System.out.printf(">> Không tìm thấy sản phẩm có mã %s để xóa!\n", SKU);
+                        if (removed != null) {
+                            System.out.printf(">> Xóa thành công sản phẩm có mã %s!\n", SKU);
+                            Log userLog = new Log("DELETE_PRODUCT", "delete product SKU = " + SKU, "SUCCESS");
+                            writeLog(userLog);
+                        } else {
+                            System.out.printf(">> Không tìm thấy sản phẩm có mã %s để xóa!\n", SKU);
+                            Log userLog = new Log("DELETE_PRODUCT", "delete product SKU = " + SKU, "FAIL");
+                            writeLog(userLog);
+                        }
                     }
                     case 4 -> {
                         System.out.print("Nhập từ khóa tìm kiếm: ");
@@ -290,12 +392,13 @@ public class App {
                         }
                     }
                     case 5 -> {
+                        System.out.println(LocalDateTime.now());
                         showTitleLine();
                         List<Map.Entry<String, Product>> entries = new ArrayList<>(data.entrySet());
                         entries.sort(new Comparator<Map.Entry<String, Product>>() {
                             @Override
                             public int compare(Map.Entry<String, Product> p1, Map.Entry<String, Product> p2) {
-                                return Double.compare(p1.getValue().price, p2.getValue().price);
+                                return p1.getValue().price.compareTo(p2.getValue().price);
                             }
                         });
                         for (Map.Entry<String, Product> e : entries) {
@@ -303,16 +406,49 @@ public class App {
                         }
                     }
                     case 6 -> {
+                        String SKU = readNonEmptyString(sc, ">> Nhập mã SKU của sản phẩm cần xuất: ", ">> Mã SKU không được để trống!").toUpperCase();
+                        int quantity = readIntInRange(sc, ">> Nhập số lượng cần xuất: ", 1, Integer.MAX_VALUE);
                         try {
-                            String SKU = readNonEmptyString(sc, ">> Nhập mã SKU của sản phẩm cần xuất: ", ">> Mã SKU không được để trống!").toUpperCase();
-                            int quantity = readIntInRange(sc, ">> Nhập số lượng cần xuất: ", 1, Integer.MAX_VALUE);
                             exportStock(data, SKU, quantity);
                             System.out.printf(">> Xuất thành công %s sản phẩm có mã %s\n", quantity, SKU);
+                            Log userLog = new Log("EXPORT_PRODUCT", "export product SKU = " + SKU + " | quantity = " + quantity, "SUCCESS");
+                            writeLog(userLog);
                         } catch (IllegalArgumentException | IllegalStateException e) {
                             System.out.println(e.getMessage());
+                            Log userLog = new Log("EXPORT_PRODUCT", "export product SKU = " + SKU + " quantity = " + quantity, "FAIL");
+                            writeLog(userLog);
                         }
                     }
                     case 7 -> {
+                        try (BufferedWriter writer = new BufferedWriter(new FileWriter("data.txt"))) {
+                            writer.write(String.format("%-10s%-18s%-18s%-10s%-10s\n", "ID", "NAME", "PRICE ORIGIN", "STOCK", "DISCOUNT"));
+                            for (Map.Entry<String, Product> e : data.entrySet()) {
+                                writer.write(String.format("%-10s%-18s%-18.2f%-10d%-10d\n", e.getValue().ID, e.getValue().name, e.getValue().price, e.getValue().stock, e.getValue().discount));
+                            }
+                            System.out.println(">> Xuất dữ liệu thành công!");
+                        } catch (IOException e) {
+                            System.out.println(">> Xảy ra lỗi khi lưu file: " + e.getMessage());
+                        }
+                    }
+                    case 8 -> {
+                        try (BufferedReader reader = new BufferedReader(new FileReader("data.txt"))) {
+                            String line;
+                            reader.readLine();
+                            while ((line = reader.readLine()) != null) {
+                                String ID = line.substring(0, 10).trim();
+                                String name = line.substring(10, 28).trim();
+                                BigDecimal price = new BigDecimal(line.substring(28, 46).trim().replace(",", "."));
+                                int stock = Integer.parseInt(line.substring(46, 56).trim());
+                                int discount = Integer.parseInt(line.substring(56).trim());
+                                Product p = new Product(ID, name, price, stock, discount);
+                                data.put("SKU-" + ID, p);
+                            }
+                            System.out.println(">> Tải dữ liệu thành công!");
+                        } catch (IOException e) {
+                            System.out.println(">> Xảy ra lỗi khi mở file: " + e.getMessage());
+                        }
+                    }
+                    case 9 -> {
                         System.out.println(">> Kết thúc chương trình!");
                         break label1;
                     }
@@ -326,9 +462,6 @@ public class App {
                 System.out.println(e.getMessage());
                 continue;
             }
-
         } while (true);
-
-
     }
 }

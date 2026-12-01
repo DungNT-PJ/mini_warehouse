@@ -1,0 +1,70 @@
+=========================================
+LOG ID: LOG-2026-12-01T20:21:23.700255
+TIME: -12-020261T20:21:23.700255
+ACTION: ADD_PRODUCT
+STATUS: SUCCESSS
+CONTENT: add product id = SP05
+OBJECT BEFORE: 
+ID: SP05 | Name: San pham 05 | Price: 80000,00 | Stock: 30 | Discount: 15
+OBJECT AFTER: 
+ID: SP05 | Name: San pham 05 | Price: 80000,00 | Stock: 30 | Discount: 15
+=========================================
+=========================================
+LOG ID: LOG-2026-12-01T20:22:38.714321300
+TIME: 2026-12-01T20:22:38.714321300
+ACTION: ADD_PRODUCT
+STATUS: SUCCESSS
+CONTENT: add product id = SP06
+OBJECT BEFORE: 
+ID: SP06 | Name: San pham 06 | Price: 85000,00 | Stock: 105 | Discount: 5
+OBJECT AFTER: 
+ID: SP06 | Name: San pham 06 | Price: 85000,00 | Stock: 105 | Discount: 5
+=========================================
+=========================================
+LOG ID: LOG-2026-12-01T20:35:28.947550700
+TIME: 2026-12-01T20:35:28.947550700
+ACTION: UPDATE_PRODUCT
+STATUS: SUCCESS
+CONTENT: update product id = SP02
+OBJECT BEFORE: 
+ID: SP02 | Name: san pham so 02 | Price: 23000,00 | Stock: 16 | Discount: 50
+OBJECT AFTER: 
+ID: SP02 | Name: San pham 02 | Price: 23000,00 | Stock: 16 | Discount: 0
+=========================================
+=========================================
+LOG ID: LOG-2026-12-01T20:39:39.628228300
+TIME: 2026-12-01T20:39:39.628228300
+ACTION: UPDATE
+STATUS: FAIL
+CONTENT: update product id = 02
+OBJECT BEFORE: 
+=========================================
+LOG ID: LOG-2026-12-01T20:40:54.966093
+TIME: 2026-12-01T20:40:54.967130400
+ACTION: UPDATE
+STATUS: FAIL
+CONTENT: update product id = 02
+=========================================
+LOG ID: LOG-2026-12-01T20:41:46.198430500
+TIME: 2026-12-01T20:41:46.198430500
+ACTION: UPDATE_PRODUCT
+STATUS: FAIL
+CONTENT: update product id = 0123
+=========================================
+LOG ID: LOG-2026-12-01T20:48:06.305739100
+TIME: 2026-12-01T20:48:06.306793900
+ACTION: DELETE_PRODUCT
+STATUS: SUCCESS
+CONTENT: delete product SKU = SKU-SP06
+=========================================
+LOG ID: LOG-2026-12-01T20:51:45.900868900
+TIME: 2026-12-01T20:51:45.900868900
+ACTION: EXPORT_PRODUCT
+STATUS: SUCCESS
+CONTENT: export product SKU = SKU-SP02 | quantity = 6
+=========================================
+LOG ID: LOG-2026-12-01T20:52:18.485566200
+TIME: 2026-12-01T20:52:18.485566200
+ACTION: EXPORT_PRODUCT
+STATUS: FAIL
+CONTENT: export product SKU = SKU-SP00004 quantity = 2
