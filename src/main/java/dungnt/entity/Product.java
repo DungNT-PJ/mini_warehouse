@@ -23,7 +23,7 @@ public class Product {
         this.category = ValidationUtils.requireNonNull(category, "Category");
         this.name = ValidationUtils.requireNonBlank(name, "Name");
         this.unit = ValidationUtils.requireNonBlank(unit, "Unit");
-        this.salePrice = ValidationUtils.requirePositive(salePrice, "Sale Price");
+        this.salePrice = ValidationUtils.requireNonNegative(salePrice, "Sale Price");
         this.costPrice = ValidationUtils.requirePositive(costPrice, "Cost Price");
         this.stock = ValidationUtils.requireNonNull(stock, "Stock");
         this.minStock = ValidationUtils.requireNonNull(minStock, "Min Stock");
@@ -33,16 +33,7 @@ public class Product {
     }
 
     public Product(int id, String sku, Category category, String name, String unit, BigDecimal salePrice, BigDecimal costPrice, int stock, int minStock, BigDecimal vatRate) {
-        this.id = ValidationUtils.requireNonNull(id, "ID");
-        this.sku = ValidationUtils.requireNonBlank(sku, "SKU");
-        this.category = ValidationUtils.requireNonNull(category, "Category");
-        this.name = ValidationUtils.requireNonBlank(name, "Name");
-        this.unit = ValidationUtils.requireNonBlank(unit, "Unit");
-        this.salePrice = ValidationUtils.requirePositive(salePrice, "Sale Price");
-        this.costPrice = ValidationUtils.requirePositive(costPrice, "Cost Price");
-        this.stock = ValidationUtils.requireNonNull(stock, "Stock");
-        this.minStock = ValidationUtils.requireNonNull(minStock, "Min Stock");
-        this.vatRate = ValidationUtils.requireInRange(ValidationUtils.requireNonNull(vatRate, "VAT Rate"), BigDecimal.ZERO, BigDecimal.valueOf(100), "VAT Rate");
+        this(id, sku, category, name, unit, salePrice, costPrice, stock, minStock, vatRate, true);
     }
 
     public int getId() {
@@ -129,4 +120,23 @@ public class Product {
     public String toString() {
         return "Product{" + "id=" + id + ", sku='" + sku + '\'' + ", category=" + category + ", name='" + name + '\'' + ", unit='" + unit + '\'' + ", salePrice=" + salePrice + ", costPrice=" + costPrice + ", stock=" + stock + ", minStock=" + minStock + ", vatRate=" + vatRate + ", active=" + active + '}';
     }
+
+    /**
+     * Lợi nhuận đơn vị = giá bán - giá vốn.
+     */
+    public BigDecimal getProfitPerUnit() {
+        if (salePrice == null || costPrice == null) return BigDecimal.ZERO;
+        return salePrice.subtract(costPrice);
+    }
+
+    /**
+     * % tỷ suất lợi nhuận gộp = (lợi nhuận gộp *100%) / giá bán
+     */
+    public BigDecimal getProfitMarginPercent() {
+        if (salePrice == null || salePrice.signum() == 0) return BigDecimal.ZERO;
+        return getProfitPerUnit()
+                .multiply(BigDecimal.valueOf(100))
+                .divide(salePrice, 2, java.math.RoundingMode.HALF_UP);
+    }
+
 }

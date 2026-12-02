@@ -55,6 +55,6 @@ public class Customer {
 
     @Override
     public String toString() {
-        return "Supplier{" + "id=" + id + ", name='" + name + '\'' + ", phone='" + phone + '\'' + ", address='" + address + '\'' + ", email='" + email + '\'' + '}';
+        return "Customer{" + "id=" + id + ", name='" + name + '\'' + ", phone='" + phone + '\'' + ", address='" + address + '\'' + ", email='" + email + '\'' + '}';
     }
 }
