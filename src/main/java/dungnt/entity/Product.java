@@ -5,7 +5,7 @@ import dungnt.util.ValidationUtils;
 import java.math.BigDecimal;
 
 public class Product {
-    private int id;
+    private Integer id;
     private String sku;
     private Category category;
     private String name;
@@ -17,9 +17,9 @@ public class Product {
     private BigDecimal vatRate;
     private boolean active = true;
 
-    public Product(int id, String sku, Category category, String name, String unit, BigDecimal salePrice, BigDecimal costPrice, int stock, int minStock, BigDecimal vatRate, boolean active) {
+    public Product(int id, Category category, String name, String unit, BigDecimal salePrice, BigDecimal costPrice, int stock, int minStock, BigDecimal vatRate, boolean active) {
         this.id = ValidationUtils.requirePositive(id, "ID");
-        this.sku = ValidationUtils.requireNonBlank(sku, "SKU");
+        this.sku = "SKU-"+this.id;
         this.category = ValidationUtils.requireNonNull(category, "Category");
         this.name = ValidationUtils.requireNonBlank(name, "Name");
         this.unit = ValidationUtils.requireNonBlank(unit, "Unit");
@@ -32,11 +32,16 @@ public class Product {
 
     }
 
-    public Product(int id, String sku, Category category, String name, String unit, BigDecimal salePrice, BigDecimal costPrice, int stock, int minStock, BigDecimal vatRate) {
-        this(id, sku, category, name, unit, salePrice, costPrice, stock, minStock, vatRate, true);
+    public Product(Integer id, Category category, String name, String unit, BigDecimal salePrice, BigDecimal costPrice, int stock, int minStock, BigDecimal vatRate) {
+        this(id, category, name, unit, salePrice, costPrice, stock, minStock, vatRate, true);
+    }
+    public Product (Integer id, String name, BigDecimal salePrice){
+        this.id = id;
+        this.name = name;
+        this.salePrice = salePrice;
     }
 
-    public int getId() {
+    public Integer getId() {
         return id;
     }
 
