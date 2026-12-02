@@ -1,6 +1,7 @@
 package dungnt.entity;
 
 import dungnt.enums.InvoiceStatus;
+import dungnt.util.ValidationUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -28,11 +29,11 @@ public class Invoice {
     private List<InvoiceItem> items = new ArrayList<>();
 
     public Invoice(int id, String code, int transactionId, Customer customer, User user, BigDecimal subtotal, BigDecimal vatAmount, BigDecimal discount, BigDecimal total, BigDecimal paid, BigDecimal debt, InvoiceStatus status, LocalDate issueDate, LocalDate dueDate, String note, LocalDateTime createdAt, List<InvoiceItem> items) {
-        this.id = id;
-        this.code = code;
-        this.transactionId = transactionId;
-        this.customer = customer;
-        this.user = user;
+        this.id = ValidationUtils.requirePositive(id, "ID");
+        this.code = ValidationUtils.requireNonBlank(code, "Code");
+        this.transactionId = ValidationUtils.requirePositive(transactionId, "Transaction ID");
+        this.customer = ValidationUtils.requireNonNull(customer, "Customer");
+        this.user = ValidationUtils.requireNonNull(user, "User");
         this.subtotal = subtotal;
         this.vatAmount = vatAmount;
         this.discount = discount;

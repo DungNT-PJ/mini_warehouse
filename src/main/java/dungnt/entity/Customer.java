@@ -10,7 +10,7 @@ public class Customer {
     private String email;
 
     public Customer(int id, String name, String phone, String address, String email) {
-        this.id = ValidationUtils.requireNonNull(id, "ID");
+        this.id = ValidationUtils.requirePositive(id, "ID");
         this.name = ValidationUtils.requireNonBlank(name, "Name");
         this.phone = ValidationUtils.requireValidPhone(ValidationUtils.requireNonBlank(phone, "Phone"));
         this.address = ValidationUtils.requireNonBlank(address, "Address");

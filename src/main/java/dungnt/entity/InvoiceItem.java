@@ -65,7 +65,7 @@ public class InvoiceItem {
 
     @Override
     public String toString() {
-        return "InvoiceItem{" + "id=" + id + ", invoice=" + invoice + ", product=" + product + ", quantity=" + quantity + ", unitPrice=" + unitPrice + ", costPriceSnapshot=" + costPriceSnapshot + ", vatRate=" + vatRate + ", discount=" + discount + ", lineTotal=" + lineTotal + '}';
+        return "InvoiceItem{" + "id=" + id + ", invoice ID=" + invoice.getId() + ", product=" + product + ", quantity=" + quantity + ", unitPrice=" + unitPrice + ", costPriceSnapshot=" + costPriceSnapshot + ", vatRate=" + vatRate + ", discount=" + discount + ", lineTotal=" + lineTotal + '}';
     }
 
     /**

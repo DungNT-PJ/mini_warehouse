@@ -8,7 +8,7 @@ public class Category {
     private String description;
 
     public Category(int id, String name, String description) {
-        this.id = ValidationUtils.requireNonNull(id, "ID");
+        this.id = ValidationUtils.requirePositive(id, "ID");
         this.name = ValidationUtils.requireNonBlank(name, "Name");
         this.description = description;
     }

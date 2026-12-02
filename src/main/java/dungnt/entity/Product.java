@@ -18,7 +18,7 @@ public class Product {
     private boolean active = true;
 
     public Product(int id, String sku, Category category, String name, String unit, BigDecimal salePrice, BigDecimal costPrice, int stock, int minStock, BigDecimal vatRate, boolean active) {
-        this.id = ValidationUtils.requireNonNull(id, "ID");
+        this.id = ValidationUtils.requirePositive(id, "ID");
         this.sku = ValidationUtils.requireNonBlank(sku, "SKU");
         this.category = ValidationUtils.requireNonNull(category, "Category");
         this.name = ValidationUtils.requireNonBlank(name, "Name");

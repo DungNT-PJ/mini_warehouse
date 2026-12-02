@@ -1,6 +1,7 @@
 package dungnt.util;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Objects;
 
 public final class ValidationUtils {
@@ -16,6 +17,7 @@ public final class ValidationUtils {
         return value;
     }
 
+
     // 2. Kiểm tra chuỗi không null, rỗng hoặc toàn khoảng trắng
     public static String requireNonBlank(String value, String field) {
         requireNonNull(value, field);
@@ -24,6 +26,14 @@ public final class ValidationUtils {
             throw new IllegalArgumentException(field + " không được để trống");
         }
         return value;
+    }
+    // Kiểm tra danh sách rỗng
+    public static <T> List<T> requireNonEmpty(List<T> list, String field){
+        requireNonNull(list, field);
+        if(list.isEmpty()){
+            throw new IllegalArgumentException(field + " không được để trống");
+        }
+        return list;
     }
 
     // 3. Kiểm tra số nguyên lớn hơn 0
