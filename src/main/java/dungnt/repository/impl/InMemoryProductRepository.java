@@ -10,10 +10,10 @@ public class InMemoryProductRepository implements Repository<Product, Integer> {
 
     @Override
     public Product save(Product entity) {
-        if (entity == null || entity.getId() == null) {
+        if (entity == null || entity.getID() == null) {
             throw new IllegalArgumentException("Product hoặc ID không hợp lệ");
         }
-        storage.put(entity.getId(), entity);
+        storage.put(entity.getID(), entity);
         return entity;
     }
 

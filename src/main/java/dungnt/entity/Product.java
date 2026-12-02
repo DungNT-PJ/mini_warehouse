@@ -3,53 +3,65 @@ package dungnt.entity;
 import dungnt.util.ValidationUtils;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
-public class Product {
+public class Product implements BaseEntity<Integer> {
     private Integer id;
     private String sku;
-    private Category category;
+    private Optional<Category> category;
     private String name;
     private String unit;
     private BigDecimal salePrice;
     private BigDecimal costPrice;
-    private int stock;
     private int minStock;
     private BigDecimal vatRate;
     private boolean active = true;
+    private String imagePath;
+    private Integer totalImportedQty = 0;
+    private BigDecimal totalImportedCost = BigDecimal.ZERO;
 
-    public Product(int id, Category category, String name, String unit, BigDecimal salePrice, BigDecimal costPrice, int stock, int minStock, BigDecimal vatRate, boolean active) {
-        this.id = ValidationUtils.requirePositive(id, "ID");
-        this.sku = "SKU-"+this.id;
-        this.category = ValidationUtils.requireNonNull(category, "Category");
+
+    public Product(String sku, Optional<Category> category, String name, String unit, BigDecimal salePrice, BigDecimal costPrice, int minStock, BigDecimal vatRate, boolean active) {
+        this.sku = sku;
+        this.category = category;
         this.name = ValidationUtils.requireNonBlank(name, "Name");
         this.unit = ValidationUtils.requireNonBlank(unit, "Unit");
         this.salePrice = ValidationUtils.requireNonNegative(salePrice, "Sale Price");
         this.costPrice = ValidationUtils.requirePositive(costPrice, "Cost Price");
-        this.stock = ValidationUtils.requireNonNull(stock, "Stock");
         this.minStock = ValidationUtils.requireNonNull(minStock, "Min Stock");
         this.vatRate = ValidationUtils.requireInRange(ValidationUtils.requireNonNull(vatRate, "VAT Rate"), BigDecimal.ZERO, BigDecimal.valueOf(100), "VAT Rate");
         this.active = active;
 
     }
 
-    public Product(Integer id, Category category, String name, String unit, BigDecimal salePrice, BigDecimal costPrice, int stock, int minStock, BigDecimal vatRate) {
-        this(id, category, name, unit, salePrice, costPrice, stock, minStock, vatRate, true);
-    }
     public Product (Integer id, String name, BigDecimal salePrice){
         this.id = id;
         this.name = name;
         this.salePrice = salePrice;
     }
 
-    public Integer getId() {
-        return id;
+    public Product() {
+    }
+
+    @Override
+    public Integer getID() {
+        return this.id;
+    }
+
+    @Override
+    public void setID(Integer id) {
+        this.id = id;
+    }
+
+    public void setSku(String sku) {
+        this.sku = sku;
     }
 
     public String getSku() {
         return sku;
     }
 
-    public Category getCategory() {
+    public Optional<Category> getCategory() {
         return category;
     }
 
@@ -69,9 +81,6 @@ public class Product {
         return costPrice;
     }
 
-    public int getStock() {
-        return stock;
-    }
 
     public int getMinStock() {
         return minStock;
@@ -85,7 +94,7 @@ public class Product {
         return active;
     }
 
-    public void setCategory(Category category) {
+    public void setCategory(Optional<Category> category) {
         this.category = category;
     }
 
@@ -105,10 +114,6 @@ public class Product {
         this.costPrice = costPrice;
     }
 
-    public void setStock(int stock) {
-        this.stock = stock;
-    }
-
     public void setMinStock(int minStock) {
         this.minStock = minStock;
     }
@@ -121,9 +126,33 @@ public class Product {
         this.active = active;
     }
 
+    public Integer getTotalImportedQty() {
+        return totalImportedQty;
+    }
+
+    public void setTotalImportedQty(Integer totalImportedQty) {
+        this.totalImportedQty = totalImportedQty;
+    }
+
+    public BigDecimal getTotalImportedCost() {
+        return totalImportedCost;
+    }
+
+    public void setTotalImportedCost(BigDecimal totalImportedCost) {
+        this.totalImportedCost = totalImportedCost;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
+    }
+
     @Override
     public String toString() {
-        return "Product{" + "id=" + id + ", sku='" + sku + '\'' + ", category=" + category + ", name='" + name + '\'' + ", unit='" + unit + '\'' + ", salePrice=" + salePrice + ", costPrice=" + costPrice + ", stock=" + stock + ", minStock=" + minStock + ", vatRate=" + vatRate + ", active=" + active + '}';
+        return "Product{" + "id=" + id + ", sku='" + sku + '\'' + ", category=" + category + ", name='" + name + '\'' + ", unit='" + unit + '\'' + ", salePrice=" + salePrice + ", costPrice=" + costPrice + ", minStock=" + minStock + ", vatRate=" + vatRate + ", active=" + active + '}';
     }
 
     /**

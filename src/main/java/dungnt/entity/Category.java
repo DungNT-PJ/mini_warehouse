@@ -2,8 +2,8 @@ package dungnt.entity;
 
 import dungnt.util.ValidationUtils;
 
-public class Category {
-    private final int id;
+public class Category implements  BaseEntity<Integer>{
+    private Integer id;
     private String name;
     private String description;
 
@@ -12,9 +12,20 @@ public class Category {
         this.name = ValidationUtils.requireNonBlank(name, "Name");
         this.description = description;
     }
+    public Category(){
+    }
+    public Category(String name, String description){
+        this.name = name;
+        this.description = description;
+    }
+    @Override
+    public Integer getID() {
+        return this.id;
+    }
 
-    public int getId() {
-        return id;
+    @Override
+    public void setID(Integer id) {
+        this.id = id;
     }
 
     public String getName() {

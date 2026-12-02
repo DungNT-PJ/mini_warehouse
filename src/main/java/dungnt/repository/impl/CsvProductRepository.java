@@ -88,7 +88,7 @@ public class CsvProductRepository implements Repository<Product, Integer> {
 
     private String formatLine(Product product) {
         return String.join(",",
-                escapeCsv(product.getId().toString()),
+                escapeCsv(product.getID().toString()),
                 escapeCsv(product.getName()),
                 escapeCsv(product.getSalePrice() != null ? product.getSalePrice().toPlainString() : "0")
         );
@@ -113,7 +113,7 @@ public class CsvProductRepository implements Repository<Product, Integer> {
                     continue;
                 }
                 Product product = parseLine(line);
-                map.put(product.getId(), product);
+                map.put(product.getID(), product);
             }
         } catch (IOException e) {
             throw new UncheckedIOException("Lỗi khi đọc file CSV: " + csvPath, e);
@@ -146,11 +146,11 @@ public class CsvProductRepository implements Repository<Product, Integer> {
 
     @Override
     public Product save(Product entity) {
-        if (entity == null || entity.getId() == null || entity.getId().toString().isBlank()) {
+        if (entity == null || entity.getID() == null || entity.getID().toString().isBlank()) {
             throw new IllegalArgumentException("Product hoặc ID không hợp lệ");
         }
         Map<Integer, Product> map = loadAllAsMap();
-        map.put(entity.getId(), entity);
+        map.put(entity.getID(), entity);
         writeAllFromMap(map);
         return entity;
     }
